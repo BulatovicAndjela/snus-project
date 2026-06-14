@@ -67,3 +67,25 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET build output
+bin/
+obj/
+
+# VS Code / Rider
+.vscode/
+.idea/
+
+# Test results
+TestResults/
+
+# Windows
+Thumbs.db
+
+# macOS
+.DS_Store
