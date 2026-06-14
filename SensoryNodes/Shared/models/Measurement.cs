@@ -10,10 +10,11 @@ namespace Shared.models
         public DateTime Timestamp { get; set; }
         public Priority Priority { get; set; }
         public bool IsConsensus { get; set; }
+        public Quality Quality { get; set; }
 
         public Measurement() { }
-        
-        public Measurement(Guid sensorId, double temperature, DateTime timestamp, Priority priority, bool isConsensus)
+
+        public Measurement(Guid sensorId, double temperature, DateTime timestamp, Priority priority, bool isConsensus, Quality quality)
         {
             Id = Guid.NewGuid();
             SensorId = sensorId;
@@ -21,6 +22,7 @@ namespace Shared.models
             Timestamp = timestamp;
             Priority = priority;
             IsConsensus = isConsensus;
+            Quality = quality;
         }
     }
 }

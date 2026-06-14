@@ -3,7 +3,7 @@ using Shared.models;
 
 namespace Shared.services
 {
-    internal class MeasurementService
+    public class MeasurementService
     {
         private readonly AlarmService _alarmService;
 
@@ -15,7 +15,13 @@ namespace Shared.services
         public Measurement CreateMeasurement(Sensor sensor, double temperatureValue)
         {
             Priority priority = _alarmService.GetPriority(temperatureValue, sensor);
-            return new Measurement(sensor.Id, temperatureValue, DateTime.Now, priority, false);
+            return new Measurement(sensor.Id,
+                                    temperatureValue,
+                                    DateTime.UtcNow,
+                                    priority,
+                                    false,
+                                    sensor.Quality
+                                );
         }
     }
 }

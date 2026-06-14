@@ -4,10 +4,10 @@ namespace Shared.utils
 {
     public class Utils
     {
-        public static bool IsOutsadeRange(double temperatureValue, Temperature temperatureRange)
+        public static bool IsOutsideRange(double temperatureValue, Temperature temperatureRange)
         {
-            return temperatureValue <= temperatureRange.MinTemperature ||
-                temperatureValue >= temperatureRange.MaxTemperature;
+            return temperatureValue < temperatureRange.MinTemperature ||
+                temperatureValue > temperatureRange.MaxTemperature;
             
         }
     }
