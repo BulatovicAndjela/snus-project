@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: sensory-postgres
+    environment:
+      POSTGRES_DB: sensorydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sensorydb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ingestionservice:
+    build:
+      context: .
+      dockerfile: IngestionService/Dockerfile
+    container_name: sensory-ingestion
+    environment:
+      - ASPNETCORE_URLS=http://+:5001
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=sensorydb;Username=postgres;Password=postgres
+      - Services__NotificationUrl=http://notificationservice:5002
+    ports:
+      - "5001:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  notificationservice:
+    build:
+      context: .
+      dockerfile: NotificationService/Dockerfile
+    container_name: sensory-notification
+    environment:
+      - ASPNETCORE_URLS=http://+:5002
+    ports:
+      - "5002:5002"
+
+  consensusservice:
+    build:
+      context: .
+      dockerfile: ConsensusService/Dockerfile
+    container_name: sensory-consensus
+    environment:
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=sensorydb;Username=postgres;Password=postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ingestionservice:
+        condition: service_started
+
+  sensorsimulator:
+    build:
+      context: .
+      dockerfile: SensorSimulator/Dockerfile
+    container_name: sensory-simulator
+    environment:
+      - INGESTION_URL=http://ingestionservice:5001
+    depends_on:
+      ingestionservice:
+        condition: service_started
+    stdin_open: true
+    tty: true
+
+volumes:
+  pgdata:
