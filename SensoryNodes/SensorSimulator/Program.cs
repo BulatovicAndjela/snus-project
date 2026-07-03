@@ -38,6 +38,8 @@ namespace SensorSimulator
                 new Sensor(Quality.GOOD,      new Temperature(200, 400), new Temperature(210, 390), new Temperature(230, 370), new Temperature(250, 350)),
                 new Sensor(Quality.GOOD,      new Temperature(200, 400), new Temperature(210, 390), new Temperature(230, 370), new Temperature(250, 350)),
                 new Sensor(Quality.UNCERTAIN, new Temperature(200, 400), new Temperature(210, 390), new Temperature(230, 370), new Temperature(250, 350)),
+                new Sensor(Quality.GOOD,      new Temperature(200, 400), new Temperature(210, 390), new Temperature(230, 370), new Temperature(250, 350)),
+                new Sensor(Quality.GOOD,      new Temperature(200, 400), new Temperature(210, 390), new Temperature(230, 370), new Temperature(250, 350)),
             };
 
             foreach (var sensor in sensors)
@@ -207,7 +209,7 @@ namespace SensorSimulator
                 }
                 else if (input.StartsWith("b"))
                 {
-                    Console.WriteLine("  Usage: b <1-5>");
+                    Console.WriteLine("  Usage: b <1-7>");
                 }
             }
         }

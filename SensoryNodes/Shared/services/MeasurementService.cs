@@ -15,13 +15,7 @@ namespace Shared.services
         public Measurement CreateMeasurement(Sensor sensor, double temperatureValue)
         {
             Priority priority = _alarmService.GetPriority(temperatureValue, sensor);
-            return new Measurement(sensor.Id,
-                                    temperatureValue,
-                                    DateTime.UtcNow,
-                                    priority,
-                                    false,
-                                    sensor.Quality
-                                );
+            return new Measurement(sensor.Id, temperatureValue, DateTime.UtcNow, priority, false, sensor.Quality);
         }
     }
 }

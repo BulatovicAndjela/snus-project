@@ -1,7 +1,7 @@
 using ConsensusService.Data;
 using ConsensusService.Data.Entities;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+using Shared.utils;
 using System.Net.Http.Json;
 
 namespace ConsensusService
@@ -70,7 +70,7 @@ namespace ConsensusService
                 return;
 
             var sorted = perSensor.OrderBy(m => m.Temperature).ToList();
-            double median = Median(sorted.Select(m => m.Temperature).ToList());
+            double median = Utils.Median(perSensor.Select(m => m.Temperature).ToList());
 
             var good = perSensor.Where(m => Math.Abs(m.Temperature - median) <= DeviationThreshold).ToList();
             var bad  = perSensor.Where(m => Math.Abs(m.Temperature - median) > DeviationThreshold).ToList();
@@ -109,16 +109,15 @@ namespace ConsensusService
                 "Consensus: T={T:F2}°C (n={N}, f={F}, good={G}, malicious={B})",
                 consensusTemp, n, f, good.Count, bad.Count);
 
-            var consensusMeasurement = new MeasurementEntity
-            {
-                Id = Guid.NewGuid(),
-                SensorId = Guid.Empty,
-                Temperature = consensusTemp,
-                Timestamp = DateTime.UtcNow,
-                Priority = priority,
-                IsConsensus = true,
-                Quality = "GOOD"
-            };
+            var consensusMeasurement = new MeasurementEntity();
+            consensusMeasurement.Id = Guid.NewGuid();
+            consensusMeasurement.Temperature = consensusTemp;
+            consensusMeasurement.Timestamp = DateTime.UtcNow;
+            consensusMeasurement.SensorId = Guid.Empty;
+            consensusMeasurement.Priority = priority;
+            consensusMeasurement.IsConsensus = true;
+            consensusMeasurement.Quality = "GOOD";
+         
             db.Measurements.Add(consensusMeasurement);
 
             await db.SaveChangesAsync(ct);
@@ -153,14 +152,6 @@ namespace ConsensusService
             {
                 _logger.LogError(ex, "Error when sending alarm.");
             }
-        }
-
-        private static double Median(List<double> sorted)
-        {
-            int mid = sorted.Count / 2;
-            return sorted.Count % 2 == 0
-                ? (sorted[mid - 1] + sorted[mid]) / 2.0
-                : sorted[mid];
         }
     }
 }

@@ -15,8 +15,7 @@ namespace Shared.services
                 _ => ConsoleColor.White
             };
 
-            Console.WriteLine(
-                $"{measurement.Timestamp:HH:mm:ss} | Sensor: {measurement.SensorId} | Temp: {measurement.Temperature:F2} | Priority: {measurement.Priority}");
+            Console.WriteLine($"{measurement.Timestamp:HH:mm:ss} | Sensor: {measurement.SensorId} | Temp: {measurement.Temperature:F2} | Priority: {measurement.Priority}");
 
             Console.ResetColor();
         }

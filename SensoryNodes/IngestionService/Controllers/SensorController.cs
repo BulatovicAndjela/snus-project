@@ -3,7 +3,11 @@ using IngestionService.Data.Entities;
 using IngestionService.Services;
 using Microsoft.AspNetCore.Mvc;
 using Shared.dtos;
+using Shared.enums;
+using Shared.models;
 using Shared.security;
+using System.Diagnostics.Metrics;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 
 namespace IngestionService.Controllers
@@ -84,36 +88,35 @@ namespace IngestionService.Controllers
 
             if (sensorEntity == null)
             {
-                sensorEntity = new SensorEntity
-                {
-                    Id            = dto.SensorId,
-                    Quality       = payload.Quality,
-                    LastSeen      = now,
-                    IsActive      = true,
-                    PublicKey     = dto.SensorPublicKey,
-                    LastMessageId = dto.MessageId
-                };
+                sensorEntity = new SensorEntity();
+
+                sensorEntity.Id = dto.SensorId;
+                sensorEntity.Quality = payload.Quality;
+                sensorEntity.LastSeen = now;
+                sensorEntity.IsActive = true;
+                sensorEntity.PublicKey = dto.SensorPublicKey;
+                sensorEntity.LastMessageId = dto.MessageId;
                 _db.Sensors.Add(sensorEntity);
             }
             else
             {
-                sensorEntity.LastSeen      = now;
-                sensorEntity.IsActive      = true;
+                sensorEntity.LastSeen = now;
+                sensorEntity.IsActive = true;
                 sensorEntity.LastMessageId = dto.MessageId;
                 if (!string.IsNullOrEmpty(dto.SensorPublicKey))
                     sensorEntity.PublicKey = dto.SensorPublicKey;
             }
 
-            var measurement = new MeasurementEntity
-            {
-                Id          = Guid.NewGuid(),
-                SensorId    = dto.SensorId,
-                Temperature = payload.Temperature,
-                Timestamp   = now,
-                Priority    = payload.Priority,
-                IsConsensus = false,
-                Quality     = sensorEntity.Quality
-            };
+            var measurement = new MeasurementEntity();
+
+            measurement.Id = Guid.NewGuid();
+            measurement.SensorId = dto.SensorId;
+            measurement.Temperature = payload.Temperature;
+            measurement.Timestamp = now;
+            measurement.Priority = payload.Priority;
+            measurement.IsConsensus = false;
+            measurement.Quality = sensorEntity.Quality;
+
             _db.Measurements.Add(measurement);
             await _db.SaveChangesAsync();
 
